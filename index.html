@@ -15,6 +15,14 @@
  --hdr:rgba(10,10,11,.8);--grid:#1d1d1e;--gridt:#6b6b6b;--rev:#ff9f43}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+/* themed scrollbars (page + sidebar) */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--acc) 55%,transparent) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--acc) 45%,transparent);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--acc);background-clip:padding-box}
+::-webkit-scrollbar-button{display:none;height:0;width:0}
+::-webkit-scrollbar-corner{background:transparent}
 body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,var(--glow) 0%,var(--bg) 60%) fixed,var(--bg);color:var(--txt);
  font-family:"Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .3s}
 .container{max-width:1560px;margin:0 auto;padding:0 24px}
