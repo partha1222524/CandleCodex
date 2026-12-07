@@ -34,6 +34,8 @@ nav a:hover{background:#1d1840}nav a.on{background:linear-gradient(135deg,#8b6cf
 .badge.rev{color:#ffcc33}
 nav a.on .badge{background:#ffffff2e;color:#fff}
 .backdrop{display:none}
+.grp{font-size:12px;font-weight:700;color:var(--acc2);padding:12px 12px 6px;border-top:1px solid var(--line);margin-top:6px}
+.grp:first-child{border-top:0;margin-top:0;padding-top:2px}
 /* stage */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 40px #0006}
 .titlerow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
@@ -107,7 +109,8 @@ footer{color:var(--mut);font-size:12.5px;padding:22px;text-align:center;border-t
 <article id="desc" class="card"></article>
 </main></div>
 <footer id="foot"></footer>
-<script src="strategies.js?v=3"></script>
+<script src="strategies.js?v=4"></script>
+<script src="strategies-classic.js?v=4"></script>
 <script>
 // ---------------- UI text ----------------
 const UI = {
@@ -184,10 +187,10 @@ function candle(i, hl) {
   if (lv && !lv.done && i > lv.i) {
     const L_ = lv.side === 'L';
     if (L_ ? l <= lv.sl : h >= lv.sl) { tag(i, L_ ? lv.sl - .55 : lv.sl + .35, 'SL ✖', '#ff4d6a'); lv.done = true; if (LIVE) sound('sl'); return; }
-    while (lv.hit < 3 && (L_ ? h >= lv.tps[lv.hit] : l <= lv.tps[lv.hit])) {
-      tag(i, L_ ? h + .45 + lv.hit * 0 : l - .6, 'TP' + (lv.hit + 1) + ' ✔', '#26d07c'); lv.hit++; if (LIVE) sound('tp');
+    while (lv.hit < lv.tps.length && (L_ ? h >= lv.tps[lv.hit] : l <= lv.tps[lv.hit])) {
+      tag(i, L_ ? h + .45 : l - .6, 'TP' + (lv.hit + 1) + ' ✔', '#26d07c'); lv.hit++; if (LIVE) sound('tp');
     }
-    if (lv.hit === 3) lv.done = true;
+    if (lv.hit === lv.tps.length) lv.done = true;
   }
 }
 const OPS = {
@@ -208,12 +211,21 @@ const OPS = {
     el('path', {d: L_ ? `M${x(i)} ${yy} l-8 14 h16 z` : `M${x(i)} ${yy} l-8 -14 h16 z`, fill: '#00e5ff'});
     tag(i, L_ ? p - 1.0 : p + .9, UI[lang].entry + (L_ ? ' LONG' : ' SHORT'), '#00e5ff');
   },
-  lv(i, entry, sl, side) {
+  lv(i, entry, sl, side, mults = [1, 1.9, 3]) {
     const R = Math.abs(entry - sl), d = side === 'L' ? 1 : -1;
-    lv = {i, side, sl, tps: [1, 1.9, 3].map(m => +(entry + d * R * m).toFixed(2)), hit: 0, done: false};
+    lv = {i, side, sl, tps: mults.map(m => +(entry + d * R * m).toFixed(2)), hit: 0, done: false};
     hline(i, entry, '#00e5ff', [UI.bn.entry + ' ' + entry, 'ENTRY ' + entry]);
     hline(i, sl, '#ff4d6a', 'SL ' + sl, '6');
-    ['1.0R', '1.9R', '3.0R'].forEach((m, k) => hline(i, lv.tps[k], '#26d07c', `TP${k + 1} = ${m}`, '4'));
+    mults.forEach((m, k) => hline(i, lv.tps[k], '#26d07c', `TP${k + 1} = ${m.toFixed(1)}R`, '4'));
+  },
+  bd(top, bot, col, lab) {
+    const pts = top.map(([i, p]) => x(i) + ',' + y(p)).concat(bot.slice().reverse().map(([i, p]) => x(i) + ',' + y(p)));
+    el('polygon', {points: pts.join(' '), fill: col + '2e', stroke: col, 'stroke-width': 1});
+    if (lab) { const [i, p] = top[top.length - 1]; el('text', {x: x(i) + 8, y: y(p) + 4, fill: col, class: 'lbl'}, L(lab)); }
+  },
+  sg(i1, p1, i2, p2, col, lab) {
+    el('line', {x1: x(i1), y1: y(p1), x2: x(i2), y2: y(p2), stroke: col, 'stroke-width': 2.5});
+    if (lab) el('text', {x: (x(i1) + x(i2)) / 2, y: (y(p1) + y(p2)) / 2 + 20, fill: col, 'text-anchor': 'middle', class: 'lbl'}, L(lab));
   },
   cv(pts, col, lab, dash) {
     el('polyline', {points: pts.map(([i, p]) => x(i) + ',' + y(p)).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-dasharray': dash || ''});
@@ -241,8 +253,9 @@ function build(s) {
   const see = p => { lo = Math.min(lo, p); hi = Math.max(hi, p); };
   C.forEach(c => { see(c[1]); see(c[2]); });
   s.scenes.forEach(sc => sc[0].forEach(op => {
-    if (op[0] === 'lv') { const R = Math.abs(op[2] - op[3]); see(op[3]); see(op[2] + (op[4] === 'L' ? 3 : -3) * R); }
+    if (op[0] === 'lv') { const R = Math.abs(op[2] - op[3]), m = Math.max(...(op[5] || [3])); see(op[3]); see(op[2] + (op[4] === 'L' ? m : -m) * R); }
     if (op[0] === 'cv') op[1].forEach(q => see(q[1]));
+    if (op[0] === 'bd') op[1].concat(op[2]).forEach(q => see(q[1]));
   }));
   PMIN = Math.floor(lo - .8); PMAX = Math.ceil(hi + .8);
   ev = []; steps = []; let tt = 0;
@@ -291,7 +304,9 @@ function loop(now) {
 
 // ---------------- page ----------------
 function renderNav() {
+  let grp = null;
   $('nav').innerHTML = STRATEGIES.map((s, k) =>
+    (s.group !== grp ? (grp = s.group, `<div class="grp">${(GROUPS[grp] || GROUPS.core)[lang === 'bn' ? 0 : 1]}</div>`) : '') +
     `<a href="#${s.id}" class="${cur && cur.id === s.id ? 'on' : ''}"><span class="num">${String(k + 1).padStart(2, '0')}</span><span>${s.name}<br><span class="badge${s.type === 'trend' ? '' : ' rev'}">${s.type === 'trend' ? UI[lang].trend : UI[lang].rev}</span></span></a>`).join('');
   $('navTitle').textContent = (lang === 'bn' ? 'স্ট্র্যাটেজি' : 'Strategies') + ' · ' + STRATEGIES.length;
 }
@@ -304,7 +319,7 @@ function renderText() {
   setPlaying(playing);
   if (cur) { $('title').textContent = cur.name; $('sub').textContent = u.sub;
     $('typeBadge').textContent = cur.type === 'trend' ? u.trend : u.rev; $('typeBadge').className = 'badge' + (cur.type === 'trend' ? '' : ' rev');
-    $('desc').innerHTML = cur.text[lang] + `<div class="box">${COMMON[lang]}</div>`; }
+    $('desc').innerHTML = cur.text[lang] + `<div class="box">${(cur.group === 'classic' ? COMMON_CLASSIC : COMMON)[lang]}</div>`; }
   renderNav();
 }
 function load(id) {

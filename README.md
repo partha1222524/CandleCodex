@@ -25,7 +25,22 @@ CandleCodex is a single-page, open-source library of animated strategy explainer
 | 09 | VWAP Deviation Mean Reversion | Reversal |
 | 10 | Failed Breakout / Liquidity Trap | Reversal |
 
-The rules come from the code of a real Binance Futures scalping bot (5-minute chart, 15-minute trend filter). Exact thresholds are listed on each page.
+**Core strategies (01–10)** come from the code of a real Binance Futures scalping bot (5-minute chart, 15-minute trend filter). Exact thresholds are listed on each page.
+
+| # | Classic algo strategy | Type |
+|---|---|---|
+| 11 | Opening Range Breakout (ORB) | Trend-following |
+| 12 | Donchian Breakout (Turtle) | Trend-following |
+| 13 | EMA 9/21 Crossover | Trend-following |
+| 14 | Supertrend Flip | Trend-following |
+| 15 | Ichimoku Cloud Breakout | Trend-following |
+| 16 | RSI-2 Pullback (Connors) | Reversal |
+| 17 | RSI Bullish Divergence | Reversal |
+| 18 | Fibonacci Golden Zone | Trend-following |
+| 19 | Inside Bar Breakout | Trend-following |
+| 20 | Range Support Bounce | Reversal |
+
+**Classic strategies (11–20)** are widely documented textbook systems (`strategies-classic.js`), chosen for clear, automatable rules, a long public track record, and coverage of trend, breakout, mean-reversion and pattern setups. No backtest results are claimed.
 
 ## Run it
 
