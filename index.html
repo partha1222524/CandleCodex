@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CandleCodex — Learn trading strategies by watching them happen</title>
+<meta name="description" content="Animated, bilingual (Bangla/English) explainers for crypto scalping strategies: SMC, BOS, liquidity sweeps, VWAP and more.">
+<style>
+:root{--bg:#0d0b1a;--panel:#13102a;--line:#2c2650;--acc:#8b6cff;--acc2:#b9a6ff;--txt:#e8e4ff;--mut:#9d95cc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI","Nirmala UI","Noto Sans Bengali",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:800;font-size:23px;letter-spacing:.4px}.logo b{color:var(--acc)}
+.tagline{color:var(--mut);font-size:14px}.gap{flex:1}
+.tbtn{background:#1d1840;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:14px}
+.tbtn:hover{border-color:var(--acc)}
+.wrap{display:flex;min-height:calc(100vh - 110px)}
+nav{width:280px;border-right:1px solid var(--line);padding:12px;flex-shrink:0}
+nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--txt);text-decoration:none;margin-bottom:4px;font-size:15px}
+nav a:hover{background:#1d1840}nav a.on{background:var(--acc);color:#fff}
+.num{color:var(--mut);margin-right:6px}nav a.on .num{color:#fff}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;margin-left:24px;background:#2c2650;color:var(--acc2)}
+nav a.on .badge{background:#ffffff33;color:#fff}
+main{flex:1;padding:18px 26px;max-width:1020px;min-width:0}
+h2{margin:0 0 2px;color:var(--acc2)}
+#cap{min-height:60px;font-size:17px;line-height:1.55;padding:10px 2px}
+svg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;display:block}
+#bar{height:8px;background:var(--line);border-radius:4px;margin-top:8px;cursor:pointer}
+#fill{height:100%;width:0;background:var(--acc);border-radius:4px}
+.ctl button{margin:10px 6px 4px 0;background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer}
+.ctl button:hover{filter:brightness(1.15)}
+.hint{font-size:12.5px;color:var(--mut)}
+article{margin-top:22px;line-height:1.75;font-size:15.5px}
+article h3{color:var(--acc2);margin:20px 0 6px}
+article ul{padding-left:22px;margin:6px 0}
+article code{background:#1d1840;padding:1px 6px;border-radius:4px;font-size:14px}
+.box{background:#1d1840;border:1px solid var(--line);border-radius:10px;padding:10px 18px;margin-top:22px}
+footer{color:var(--mut);font-size:12.5px;padding:18px;text-align:center;border-top:1px solid var(--line)}
+.lbl{font-size:13px;font-weight:600}
+@media(max-width:820px){.wrap{flex-direction:column}nav{width:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;gap:4px}
+ nav a{white-space:nowrap}.badge{display:none}main{padding:12px}}
+</style></head><body>
+<header><div class="logo">Candle<b>Codex</b></div><div class="tagline" id="tagline"></div><div class="gap"></div>
+<button class="tbtn" id="muteBtn" onclick="toggleMute()"></button><button class="tbtn" id="langBtn" onclick="toggleLang()"></button></header>
+<div class="wrap"><nav id="nav"></nav><main>
+<h2 id="title"></h2><div class="hint" id="sub"></div>
+<div id="cap"></div>
+<svg id="s" viewBox="0 0 900 440"></svg>
+<div id="bar"><div id="fill"></div></div>
+<div class="ctl"><button id="bPrev" onclick="prevStep()"></button><button id="pp" onclick="toggle()"></button><button id="bNext" onclick="nextStep()"></button><button id="sp" onclick="cycleSpeed()"></button><button id="bRe" onclick="restart()"></button></div>
+<div class="hint" id="keys"></div>
+<article id="desc"></article>
+</main></div>
+<footer id="foot"></footer>
+<script src="strategies.js"></script>
+<script>
+// ---------------- UI text ----------------
+const UI = {
+  bn: {tag:'ট্রেডিং স্ট্র্যাটেজি শিখুন — চোখের সামনে ঘটতে দেখে, ঘণ্টার পর ঘণ্টা ভিডিও ছাড়াই',
+    prev:'⏮ আগের ধাপ', next:'পরের ধাপ ⏭', pause:'⏸ পজ', play:'▶ চালাও', speed:'গতি', re:'↺ শুরু থেকে',
+    keys:'কীবোর্ড: Space = পজ/চালাও, ← → = ধাপ। প্রোগ্রেস বারে ক্লিক করে যেকোনো জায়গায় যান।',
+    on:'🔊 সাউন্ড', off:'🔇 সাউন্ড বন্ধ', lang:'English', trend:'ট্রেন্ড ফলো', rev:'রিভার্সাল',
+    sub:'LONG উদাহরণ · 5 মিনিটের চার্ট · SHORT হলো একদম আয়নার মতো উল্টো',
+    entry:'এন্ট্রি', foot:'শুধুমাত্র শেখার জন্য — এটা কোনো আর্থিক পরামর্শ নয়। ক্রিপ্টো ফিউচার্সে ঝুঁকি অনেক বেশি। · Open source'},
+  en: {tag:'Learn trading strategies by watching them happen — no hours of videos',
+    prev:'⏮ Prev step', next:'Next step ⏭', pause:'⏸ Pause', play:'▶ Play', speed:'Speed', re:'↺ Restart',
+    keys:'Keyboard: Space = pause/play, ← → = step. Click the progress bar to jump anywhere.',
+    on:'🔊 Sound', off:'🔇 Muted', lang:'বাংলা', trend:'Trend-following', rev:'Reversal',
+    sub:'LONG example · 5-minute chart · SHORT is the exact mirror image',
+    entry:'ENTRY', foot:'For education only — not financial advice. Crypto futures are high risk. · Open source'}
+};
+const $ = id => document.getElementById(id);
+let lang = localStorage.cc_lang || 'bn', muted = localStorage.cc_mute === '1';
+const L = v => Array.isArray(v) ? v[lang === 'bn' ? 0 : 1] : v;
+
+// ---------------- sound (Web Audio, no files) ----------------
+let actx = null;
+const SFX = {
+  setup: [[523,.14,'sine',.18],[659,.22,'sine',.18]],
+  cond:  [[880,.09,'triangle',.12],[1047,.12,'triangle',.12]],
+  entry: [[440,.11,'square',.07],[660,.11,'square',.07],[880,.28,'square',.07]],
+  tp:    [[988,.1,'sine',.2],[1319,.35,'sine',.2]],
+  sl:    [[247,.25,'sawtooth',.09],[165,.45,'sawtooth',.09]],
+};
+function sound(name) {
+  if (muted || !SFX[name]) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let t0 = actx.currentTime;
+    for (const [f, d, type, v] of SFX[name]) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+      o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + d); t0 += d * 0.8;
+    }
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', () => { if (actx && actx.state === 'suspended') actx.resume(); });
+
+// ---------------- chart engine ----------------
+const W = 900, H = 440, X0 = 52, S = $('s'), NS = 'http://www.w3.org/2000/svg';
+let C = [], PMIN = 0, PMAX = 1, DX = 40, LIVE = false, lv = null;
+const y = p => H - 22 - (p - PMIN) / (PMAX - PMIN) * (H - 44);
+const x = i => X0 + i * DX;
+function el(t, a, txt) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; S.appendChild(e); return e; }
+
+function expandCandles(src) {
+  const out = []; let pc = Array.isArray(src[0]) ? src[0][0] : src[0];
+  const push = (o, c) => { out.push([o, Math.max(o, c) + .25, Math.min(o, c) - .25, c]); pc = c; };
+  for (const it of src) {
+    if (Array.isArray(it)) { out.push(it); pc = it[3]; }
+    else if (typeof it === 'number') push(pc, it);
+    else { const base = pc, st = (it.to - base) / it.n;
+      for (let k = 0; k < it.n; k++) push(pc, +(base + st * (k + 1) - (k % 3 === 1 ? st * .6 : 0)).toFixed(2)); }
+  }
+  return out;
+}
+function tag(i, p, txt, col) { el('text', {x: x(i), y: y(p), fill: col, 'text-anchor': 'middle', class: 'lbl'}, txt); }
+function hline(i0, p, col, lab, dash) {
+  el('line', {x1: x(i0) - DX / 2, x2: W - 8, y1: y(p), y2: y(p), stroke: col, 'stroke-width': 2, 'stroke-dasharray': dash || ''});
+  if (lab) el('text', {x: W - 10, y: y(p) - 5, fill: col, 'text-anchor': 'end', class: 'lbl'}, L(lab));
+}
+function candle(i, hl) {
+  const [o, h, l, c] = C[i], col = c >= o ? '#26d07c' : '#ff4d6a', bw = Math.max(6, DX * .55);
+  el('line', {x1: x(i), x2: x(i), y1: y(h), y2: y(l), stroke: col, 'stroke-width': 2});
+  el('rect', {x: x(i) - bw / 2, y: y(Math.max(o, c)), width: bw, height: Math.max(2, Math.abs(y(o) - y(c))), fill: col, stroke: hl || 'none', 'stroke-width': 3, rx: 2});
+  // automatic exit detection once levels are set
+  if (lv && !lv.done && i > lv.i) {
+    const L_ = lv.side === 'L';
+    if (L_ ? l <= lv.sl : h >= lv.sl) { tag(i, L_ ? lv.sl - .55 : lv.sl + .35, 'SL ✖', '#ff4d6a'); lv.done = true; if (LIVE) sound('sl'); return; }
+    while (lv.hit < 3 && (L_ ? h >= lv.tps[lv.hit] : l <= lv.tps[lv.hit])) {
+      tag(i, L_ ? h + .45 + lv.hit * 0 : l - .6, 'TP' + (lv.hit + 1) + ' ✔', '#26d07c'); lv.hit++; if (LIVE) sound('tp');
+    }
+    if (lv.hit === 3) lv.done = true;
+  }
+}
+const OPS = {
+  z(i0, i1, lo, hi, col, lab) {
+    const xa = x(i0) - DX / 2, xb = i1 == null ? W - 8 : x(i1) + DX / 2;
+    el('rect', {x: xa, y: y(hi), width: xb - xa, height: y(lo) - y(hi), fill: col + '24', stroke: col, 'stroke-dasharray': '4'});
+    if (lab) el('text', {x: xa + 4, y: y(lo) + 15, fill: col, class: 'lbl'}, L(lab));
+  },
+  l(i0, p, col, lab, dash) { hline(i0, p, col, lab, dash); },
+  t(i, p, txt, col) { tag(i, p, L(txt), col); },
+  p(lines, pos) {
+    const ls = L(lines), w = 430, bx = pos === 'bl' ? 60 : W - w - 14, by = pos === 'bl' ? H - 22 * ls.length - 40 : 14;
+    el('rect', {x: bx, y: by, width: w, height: 22 * ls.length + 18, fill: '#1d1840', stroke: '#8b6cff', rx: 8, opacity: .96, class: 'pnl'});
+    ls.forEach((t, k) => el('text', {x: bx + 14, y: by + 24 + k * 22, fill: k ? '#e8e4ff' : '#b9a6ff', 'font-size': 14, 'font-weight': k ? 400 : 700, class: 'pnl'}, t));
+  },
+  e(i, side) {
+    const L_ = side === 'L', p = L_ ? C[i][2] - .45 : C[i][1] + .45, yy = y(p);
+    el('path', {d: L_ ? `M${x(i)} ${yy} l-8 14 h16 z` : `M${x(i)} ${yy} l-8 -14 h16 z`, fill: '#00e5ff'});
+    tag(i, L_ ? p - 1.0 : p + .9, UI[lang].entry + (L_ ? ' LONG' : ' SHORT'), '#00e5ff');
+  },
+  lv(i, entry, sl, side) {
+    const R = Math.abs(entry - sl), d = side === 'L' ? 1 : -1;
+    lv = {i, side, sl, tps: [1, 1.9, 3].map(m => +(entry + d * R * m).toFixed(2)), hit: 0, done: false};
+    hline(i, entry, '#00e5ff', [UI.bn.entry + ' ' + entry, 'ENTRY ' + entry]);
+    hline(i, sl, '#ff4d6a', 'SL ' + sl, '6');
+    ['1.0R', '1.9R', '3.0R'].forEach((m, k) => hline(i, lv.tps[k], '#26d07c', `TP${k + 1} = ${m}`, '4'));
+  },
+  cv(pts, col, lab, dash) {
+    el('polyline', {points: pts.map(([i, p]) => x(i) + ',' + y(p)).join(' '), fill: 'none', stroke: col, 'stroke-width': 2.2, 'stroke-dasharray': dash || ''});
+    if (lab) { const [i, p] = pts[pts.length - 1]; el('text', {x: x(i) + 8, y: y(p) + 4, fill: col, class: 'lbl'}, L(lab)); }
+  },
+  vb(i0, vols, hiFrom) {
+    const mx = Math.max(...vols);
+    vols.forEach((v, k) => { const h = v / mx * 34, i = i0 + k;
+      el('rect', {x: x(i) - DX * .28, y: H - 4 - h, width: DX * .56, height: h, fill: i >= hiFrom ? '#00e5ff' : '#4a4378', opacity: .8}); });
+  },
+};
+function grid() {
+  for (let p = Math.ceil(PMIN); p <= PMAX; p += (PMAX - PMIN > 16 ? 2 : 1)) {
+    el('line', {x1: 40, x2: W, y1: y(p), y2: y(p), stroke: '#221d42'});
+    el('text', {x: 6, y: y(p) + 4, fill: '#6c64a0', 'font-size': 11}, p);
+  }
+}
+
+// ---------------- timeline ----------------
+let cur = null, ev = [], steps = [], T = 1, t = 0, ei = 0, playing = true, last = null, speed = 1;
+function build(s) {
+  C = expandCandles(s.candles);
+  DX = Math.min(54, (W - X0 - 175) / C.length);
+  let lo = Infinity, hi = -Infinity;
+  const see = p => { lo = Math.min(lo, p); hi = Math.max(hi, p); };
+  C.forEach(c => { see(c[1]); see(c[2]); });
+  s.scenes.forEach(sc => sc[0].forEach(op => {
+    if (op[0] === 'lv') { const R = Math.abs(op[2] - op[3]); see(op[3]); see(op[2] + (op[4] === 'L' ? 3 : -3) * R); }
+    if (op[0] === 'cv') op[1].forEach(q => see(q[1]));
+  }));
+  PMIN = Math.floor(lo - .8); PMAX = Math.ceil(hi + .8);
+  ev = []; steps = []; let tt = 0;
+  for (const [ops, bn, en, sfx, dur] of s.scenes) {
+    steps.push(tt);
+    ev.push([tt, () => { S.querySelectorAll('.pnl').forEach(n => n.remove()); $('cap').innerHTML = lang === 'bn' ? bn : en; if (sfx && LIVE) sound(sfx); }]);
+    let extra = 0;
+    for (const op of ops) {
+      if (op[0] === 'c') { const [, a, b, hl] = op;
+        for (let i = a; i <= (b ?? a); i++) { const k = (i - a) * .55; ev.push([tt + k + .02, () => candle(i, hl)]); extra = Math.max(extra, k); } }
+      else ev.push([tt + .01, () => OPS[op[0]](...op.slice(1))]);
+    }
+    const len = (lang === 'bn' ? bn : en).length;
+    tt += Math.max(dur || 0, extra + 1.4, len / (lang === 'bn' ? 15 : 19) + .8);
+  }
+  T = tt + .5; ev.sort((a, b) => a[0] - b[0]);
+}
+function reset() { S.innerHTML = ''; $('cap').innerHTML = ''; ei = 0; lv = null; grid(); }
+function runTo(v, live) {
+  v = Math.max(0, Math.min(T, v));
+  if (v < t || ei === 0) reset();
+  t = v; LIVE = !!live;
+  while (ei < ev.length && ev[ei][0] <= t) { ev[ei][1](); ei++; }
+  LIVE = false; $('fill').style.width = (t / T * 100) + '%';
+}
+const seek = v => { t = Infinity; runTo(v); };
+function setPlaying(v) { playing = v; $('pp').textContent = v ? UI[lang].pause : UI[lang].play; }
+function toggle() { if (!playing && t >= T) seek(0); setPlaying(!playing); }
+function stepIdx() { let k = 0; steps.forEach((v, j) => { if (v <= t + 1e-6) k = j; }); return k; }
+function prevStep() { seek(steps[Math.max(0, stepIdx() - 1)]); setPlaying(false); }
+function nextStep() { const k = stepIdx(); seek(k + 1 < steps.length ? steps[k + 1] : T); setPlaying(false); }
+function restart() { seek(0); setPlaying(true); }
+function cycleSpeed() { speed = speed === 1 ? .5 : speed === .5 ? .25 : speed === .25 ? 1.5 : 1; $('sp').textContent = UI[lang].speed + ' ' + speed + 'x'; }
+$('bar').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * T); setPlaying(false); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  else if (e.code === 'ArrowLeft') prevStep(); else if (e.code === 'ArrowRight') nextStep();
+});
+function loop(now) {
+  if (playing && last !== null && cur) { runTo(t + (now - last) / 1000 * speed, true); if (t >= T) setPlaying(false); }
+  last = now; requestAnimationFrame(loop);
+}
+
+// ---------------- page ----------------
+function renderNav() {
+  $('nav').innerHTML = STRATEGIES.map((s, k) =>
+    `<a href="#${s.id}" class="${cur && cur.id === s.id ? 'on' : ''}"><span class="num">${String(k + 1).padStart(2, '0')}</span>${s.name}<br><span class="badge">${s.type === 'trend' ? UI[lang].trend : UI[lang].rev}</span></a>`).join('');
+}
+function renderText() {
+  const u = UI[lang];
+  document.documentElement.lang = lang;
+  $('tagline').textContent = u.tag; $('langBtn').textContent = u.lang; $('muteBtn').textContent = muted ? u.off : u.on;
+  $('bPrev').textContent = u.prev; $('bNext').textContent = u.next; $('bRe').textContent = u.re;
+  $('sp').textContent = u.speed + ' ' + speed + 'x'; $('keys').textContent = u.keys; $('foot').textContent = u.foot;
+  setPlaying(playing);
+  if (cur) { $('title').textContent = cur.name; $('sub').textContent = u.sub;
+    $('desc').innerHTML = cur.text[lang] + `<div class="box">${COMMON[lang]}</div>`; }
+  renderNav();
+}
+function load(id) {
+  cur = STRATEGIES.find(s => s.id === id) || STRATEGIES[0];
+  build(cur); renderText(); seek(0); setPlaying(true);
+  window.scrollTo({top: 0});
+}
+function toggleLang() {
+  const k = stepIdx(), was = playing;
+  lang = lang === 'bn' ? 'en' : 'bn'; localStorage.cc_lang = lang;
+  build(cur); renderText(); seek(steps[k] || 0); setPlaying(was);
+}
+function toggleMute() { muted = !muted; localStorage.cc_mute = muted ? '1' : '0'; renderText(); }
+window.addEventListener('hashchange', () => load(location.hash.slice(1)));
+load(location.hash.slice(1));
+requestAnimationFrame(loop);
+</script></body></html>
