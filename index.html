@@ -8,7 +8,7 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#1f1650 0%,var(--bg) 60%) fixed,var(--bg);color:var(--txt);
  font-family:"Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.container{max-width:1320px;margin:0 auto;padding:0 24px}
+.container{max-width:1560px;margin:0 auto;padding:0 24px}
 /* header */
 header{position:sticky;top:0;z-index:30;background:rgba(13,11,26,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header .container{display:flex;align-items:center;gap:14px;height:64px}
@@ -22,7 +22,7 @@ header .container{display:flex;align-items:center;gap:14px;height:64px}
 .layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:40px;align-items:start}
 body.nav-off .layout{grid-template-columns:minmax(0,1fr)}
 body.nav-off nav{display:none}
-body.nav-off main{max-width:1040px;margin:0 auto;width:100%}
+body.nav-off main{max-width:1280px;margin:0 auto;width:100%}
 /* sidebar */
 nav{position:sticky;top:88px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;max-height:calc(100vh - 110px);overflow:auto}
 .navhead{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px;color:var(--mut);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
@@ -107,7 +107,7 @@ footer{color:var(--mut);font-size:12.5px;padding:22px;text-align:center;border-t
 <article id="desc" class="card"></article>
 </main></div>
 <footer id="foot"></footer>
-<script src="strategies.js"></script>
+<script src="strategies.js?v=3"></script>
 <script>
 // ---------------- UI text ----------------
 const UI = {
@@ -256,7 +256,9 @@ function build(s) {
       else ev.push([tt + .01, () => OPS[op[0]](...op.slice(1))]);
     }
     const len = (lang === 'bn' ? bn : en).length;
-    tt += Math.max(dur || 0, extra + 1.4, len / (lang === 'bn' ? 15 : 19) + .8);
+    let d = Math.max(dur || 0, extra + 1.4, len / (lang === 'bn' ? 15 : 19) + .8);
+    if (steps.length === 1 && !ops.length) d = 2.2;   // intro: candles start quickly instead of an empty board
+    tt += d;
   }
   T = tt + .5; ev.sort((a, b) => a[0] - b[0]);
 }
@@ -307,7 +309,7 @@ function renderText() {
 }
 function load(id) {
   cur = STRATEGIES.find(s => s.id === id) || STRATEGIES[0];
-  build(cur); renderText(); seek(0); setPlaying(true);
+  build(cur); renderText(); seek(T); setPlaying(false);   // show the finished chart; Play replays from the start
   toggleNav(false, true);
   window.scrollTo({top: 0});
 }
