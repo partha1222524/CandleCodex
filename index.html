@@ -2,21 +2,30 @@
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CandleCodex — Learn trading strategies by watching them happen</title>
 <meta name="description" content="Animated, bilingual (Bangla/English) explainers for crypto scalping strategies: SMC, BOS, liquidity sweeps, VWAP and more.">
+<script>document.documentElement.dataset.theme = localStorage.cc_theme || 'violet';</script>
 <style>
-:root{--bg:#0d0b1a;--panel:#13102a;--line:#2c2650;--acc:#8b6cff;--acc2:#b9a6ff;--txt:#e8e4ff;--mut:#9d95cc}
+/* ---- themes: every color lives in a variable ---- */
+:root,[data-theme="violet"]{--bg:#0d0b1a;--glow:#1f1650;--panel:#13102a;--panelA:#13102a;--card2:#1a1638;--chart:#0f0c22;--line:#2c2650;
+ --acc:#8b6cff;--acc2:#b9a6ff;--txt:#e8e4ff;--mut:#9d95cc;--soft:#1d1840;--btn:#251e52;--btnb:#3a3170;--btnh:#2f2668;
+ --g1:#8b6cff;--g2:#6a4dff;--ontxt:#fff;--onbg:linear-gradient(135deg,#8b6cff,#6a4dff);--onbd:transparent;--ontx:#fff;--onsh:0 6px 20px #8b6cff40;
+ --hdr:rgba(13,11,26,.82);--grid:#221d42;--gridt:#6c64a0;--rev:#ffcc33}
+[data-theme="gold"]{--bg:#0a0a0b;--glow:#3b2d05;--panel:#121212;--panelA:#1c1c1d;--card2:#1a1a1b;--chart:#0e0e0f;--line:#2a2a2b;
+ --acc:#f5c518;--acc2:#ffd84d;--txt:#f1f1f1;--mut:#9b9b9b;--soft:#1e1e1f;--btn:#1c1c1d;--btnb:#333335;--btnh:#262627;
+ --g1:#ffe27a;--g2:#e5a800;--ontxt:#1a1400;--onbg:linear-gradient(135deg,#2c2407,#1e1a08);--onbd:#f5c51880;--ontx:#ffd84d;--onsh:0 0 0 1px #f5c51833,0 8px 24px #f5c5181a;
+ --hdr:rgba(10,10,11,.8);--grid:#1d1d1e;--gridt:#6b6b6b;--rev:#ff9f43}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#1f1650 0%,var(--bg) 60%) fixed,var(--bg);color:var(--txt);
- font-family:"Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,var(--glow) 0%,var(--bg) 60%) fixed,var(--bg);color:var(--txt);
+ font-family:"Segoe UI","Nirmala UI","Noto Sans Bengali",system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background-color .3s}
 .container{max-width:1560px;margin:0 auto;padding:0 24px}
 /* header */
-header{position:sticky;top:0;z-index:30;background:rgba(13,11,26,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-header .container{display:flex;align-items:center;gap:14px;height:64px}
+header{position:sticky;top:0;z-index:30;background:var(--hdr);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .container{display:flex;align-items:center;gap:12px;height:64px}
 .logo{font-weight:800;font-size:23px;letter-spacing:.4px;white-space:nowrap}.logo b{color:var(--acc)}
 .tagline{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .gap{flex:1}
-.tbtn{background:#1d1840;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:14px;white-space:nowrap;transition:.15s}
-.tbtn:hover{border-color:var(--acc);background:#251e52}
+.tbtn{background:var(--soft);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;font-size:14px;white-space:nowrap;transition:.15s}
+.tbtn:hover{border-color:var(--acc);background:var(--btnh)}
 .icon{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:18px}
 /* layout */
 .layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;padding-top:24px;padding-bottom:40px;align-items:start}
@@ -28,27 +37,38 @@ nav{position:sticky;top:88px;background:var(--panel);border:1px solid var(--line
 .navhead{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px;color:var(--mut);font-size:12px;letter-spacing:1px;text-transform:uppercase;font-weight:700}
 .navclose{display:none}
 nav a{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;color:var(--txt);text-decoration:none;margin-bottom:4px;font-size:14.5px;line-height:1.35;transition:.15s}
-nav a:hover{background:#1d1840}nav a.on{background:linear-gradient(135deg,#8b6cff,#6a4dff);color:#fff;box-shadow:0 6px 20px #8b6cff40}
-.num{color:var(--mut);font-variant-numeric:tabular-nums;font-weight:700;min-width:20px}nav a.on .num{color:#fff}
-.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:9px;margin-top:5px;background:#2c2650;color:var(--acc2);font-weight:600}
-.badge.rev{color:#ffcc33}
-nav a.on .badge{background:#ffffff2e;color:#fff}
+nav a{border:1px solid transparent}
+nav a:hover{background:var(--soft)}nav a.on{background:var(--onbg);color:var(--ontx);border-color:var(--onbd);box-shadow:var(--onsh)}
+.num{color:var(--mut);font-variant-numeric:tabular-nums;font-weight:700;min-width:20px}nav a.on .num{color:var(--ontx)}
+.badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:9px;background:var(--soft);border:1px solid var(--line);color:var(--acc2);font-weight:600}
+.src{display:inline-block;font-size:9.5px;letter-spacing:.6px;font-weight:700;padding:1px 6px;border-radius:6px;margin-top:5px;border:1px solid var(--line);color:var(--mut)}
+.src.bot{color:var(--acc2);border-color:var(--acc)}
+nav a.on .src{color:var(--ontx);border-color:currentColor}
 .backdrop{display:none}
-.grp{font-size:12px;font-weight:700;color:var(--acc2);padding:12px 12px 6px;border-top:1px solid var(--line);margin-top:6px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 12px}
+.filters button{background:var(--soft);color:var(--mut);border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:12px;cursor:pointer;font-weight:600}
+.filters button.on{color:var(--acc2);border-color:var(--acc);background:var(--onbg)}
+[data-theme="violet"] .filters button.on{color:#fff}
+.grp{padding:14px 10px 6px;border-top:1px solid var(--line);margin-top:8px}
 .grp:first-child{border-top:0;margin-top:0;padding-top:2px}
+.grp b{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--acc2)}
+.grp b i{font-style:normal;margin-left:auto;font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:7px;padding:0 6px}
+.grp small{display:block;color:var(--mut);font-size:11.5px;margin-top:3px;line-height:1.4}
 /* stage */
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 40px #0006}
+.card{background:linear-gradient(160deg,var(--panelA),var(--panel) 60%);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 40px #0007}
 .titlerow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center}
-h2{margin:0;color:#fff;font-size:26px}
+h2{margin:0;color:var(--txt);font-size:26px}
 #sub{text-align:center;margin-top:6px}
-#cap{min-height:84px;font-size:17px;line-height:1.6;padding:14px 18px;margin:18px 0 14px;background:#1a1638;border-left:4px solid var(--acc);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center}
-svg{width:100%;height:auto;background:#0f0c22;border:1px solid var(--line);border-radius:12px;display:block}
+#cap{min-height:84px;font-size:17px;line-height:1.6;padding:14px 18px;margin:18px 0 14px;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center}
+svg{width:100%;height:auto;background:var(--chart);border:1px solid var(--line);border-radius:14px;display:block}
+svg{color:var(--txt)}svg .gl{stroke:var(--grid)}svg .gt{fill:var(--gridt)}
+svg rect.pnl{fill:var(--card2);stroke:var(--acc)}svg text.ph{fill:var(--acc2)}
 #bar{height:8px;background:var(--line);border-radius:4px;margin-top:12px;cursor:pointer}
-#fill{height:100%;width:0;background:linear-gradient(90deg,#6a4dff,#b9a6ff);border-radius:4px}
+#fill{height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g1));border-radius:4px}
 .ctl{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
-.ctl button{background:#251e52;color:#fff;border:1px solid #3a3170;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer;transition:.15s;white-space:nowrap}
-.ctl button:hover{border-color:var(--acc);background:#2f2668}
-.ctl #pp{background:var(--acc);border-color:var(--acc);min-width:120px;font-weight:700}
+.ctl button{background:var(--btn);color:var(--txt);border:1px solid var(--btnb);border-radius:12px;padding:9px 16px;font-size:14px;cursor:pointer;transition:.15s;white-space:nowrap}
+.ctl button:hover{border-color:var(--acc);background:var(--btnh)}
+.ctl #pp{background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--ontxt);border-color:transparent;min-width:120px;font-weight:700;box-shadow:0 6px 22px color-mix(in srgb,var(--acc) 30%,transparent)}
 .hint{font-size:12.5px;color:var(--mut)}
 #keys{text-align:center;margin-top:10px}
 /* article */
@@ -57,7 +77,7 @@ article h3{color:var(--acc2);margin:22px 0 6px;font-size:18px}
 article h3:first-child{margin-top:0}
 article ul{padding-left:22px;margin:6px 0}
 article li{margin:3px 0}
-.box{background:#1a1638;border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin-top:24px}
+.box{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin-top:24px}
 footer{color:var(--mut);font-size:12.5px;padding:22px;text-align:center;border-top:1px solid var(--line)}
 .lbl{font-size:13px;font-weight:600}
 /* tablet / mobile: sidebar becomes a slide-in drawer */
@@ -91,11 +111,11 @@ footer{color:var(--mut);font-size:12.5px;padding:22px;text-align:center;border-t
 <header><div class="container">
 <button class="tbtn icon" id="navBtn" onclick="toggleNav()" aria-label="Strategies">☰</button>
 <div class="logo">Candle<b>Codex</b></div><div class="tagline" id="tagline"></div><div class="gap"></div>
-<button class="tbtn" id="muteBtn" onclick="toggleMute()"></button><button class="tbtn" id="langBtn" onclick="toggleLang()"></button>
+<button class="tbtn" id="themeBtn" onclick="toggleTheme()"></button><button class="tbtn" id="muteBtn" onclick="toggleMute()"></button><button class="tbtn" id="langBtn" onclick="toggleLang()"></button>
 </div></header>
 <div class="backdrop" onclick="toggleNav(false)"></div>
 <div class="container layout">
-<nav><div class="navhead"><span id="navTitle"></span><button class="tbtn icon navclose" onclick="toggleNav(false)" aria-label="Close">✕</button></div><div id="nav"></div></nav>
+<nav><div class="navhead"><span id="navTitle"></span><button class="tbtn icon navclose" onclick="toggleNav(false)" aria-label="Close">✕</button></div><div class="filters" id="filters"></div><div id="nav"></div></nav>
 <main>
 <section class="card">
 <div class="titlerow"><h2 id="title"></h2><span class="badge" id="typeBadge"></span></div>
@@ -115,15 +135,16 @@ footer{color:var(--mut);font-size:12.5px;padding:22px;text-align:center;border-t
 // ---------------- UI text ----------------
 const UI = {
   bn: {tag:'ট্রেডিং স্ট্র্যাটেজি শিখুন — চোখের সামনে ঘটতে দেখে, ঘণ্টার পর ঘণ্টা ভিডিও ছাড়াই',
-    prev:'⏮ আগের ধাপ', next:'পরের ধাপ ⏭', pause:'⏸ পজ', play:'▶ চালাও', speed:'গতি', re:'↺ শুরু থেকে',
+    // button labels intentionally stay in English
+    prev:'⏮ Prev step', next:'Next step ⏭', pause:'⏸ Pause', play:'▶ Play', speed:'Speed', re:'↺ Restart',
     keys:'কীবোর্ড: Space = পজ/চালাও, ← → = ধাপ। প্রোগ্রেস বারে ক্লিক করে যেকোনো জায়গায় যান।',
-    on:'🔊 সাউন্ড', off:'🔇 সাউন্ড বন্ধ', lang:'English', trend:'ট্রেন্ড ফলো', rev:'রিভার্সাল',
+    on:'🔊 Sound', off:'🔇 Muted', lang:'English', trend:'ট্রেন্ড ফলো', rev:'রিভার্সাল', all:'All', strat:'স্ট্র্যাটেজি',
     sub:'LONG উদাহরণ · 5 মিনিটের চার্ট · SHORT হলো একদম আয়নার মতো উল্টো',
     entry:'এন্ট্রি', foot:'শুধুমাত্র শেখার জন্য — এটা কোনো আর্থিক পরামর্শ নয়। ক্রিপ্টো ফিউচার্সে ঝুঁকি অনেক বেশি। · Open source'},
   en: {tag:'Learn trading strategies by watching them happen — no hours of videos',
     prev:'⏮ Prev step', next:'Next step ⏭', pause:'⏸ Pause', play:'▶ Play', speed:'Speed', re:'↺ Restart',
     keys:'Keyboard: Space = pause/play, ← → = step. Click the progress bar to jump anywhere.',
-    on:'🔊 Sound', off:'🔇 Muted', lang:'বাংলা', trend:'Trend-following', rev:'Reversal',
+    on:'🔊 Sound', off:'🔇 Muted', lang:'Bangla', trend:'Trend-following', rev:'Reversal', all:'All', strat:'Strategies',
     sub:'LONG example · 5-minute chart · SHORT is the exact mirror image',
     entry:'ENTRY', foot:'For education only — not financial advice. Crypto futures are high risk. · Open source'}
 };
@@ -203,8 +224,8 @@ const OPS = {
   t(i, p, txt, col) { tag(i, p, L(txt), col); },
   p(lines, pos) {
     const ls = L(lines), w = 430, bx = pos === 'bl' ? 60 : W - w - 14, by = pos === 'bl' ? H - 22 * ls.length - 40 : 14;
-    el('rect', {x: bx, y: by, width: w, height: 22 * ls.length + 18, fill: '#1d1840', stroke: '#8b6cff', rx: 8, opacity: .96, class: 'pnl'});
-    ls.forEach((t, k) => el('text', {x: bx + 14, y: by + 24 + k * 22, fill: k ? '#e8e4ff' : '#b9a6ff', 'font-size': 14, 'font-weight': k ? 400 : 700, class: 'pnl'}, t));
+    el('rect', {x: bx, y: by, width: w, height: 22 * ls.length + 18, rx: 10, opacity: .97, class: 'pnl'});
+    ls.forEach((t, k) => el('text', {x: bx + 14, y: by + 24 + k * 22, fill: 'currentColor', 'font-size': 14, 'font-weight': k ? 400 : 700, class: k ? 'pnl' : 'pnl ph'}, t));
   },
   e(i, side) {
     const L_ = side === 'L', p = L_ ? C[i][2] - .45 : C[i][1] + .45, yy = y(p);
@@ -239,8 +260,8 @@ const OPS = {
 };
 function grid() {
   for (let p = Math.ceil(PMIN); p <= PMAX; p += (PMAX - PMIN > 16 ? 2 : 1)) {
-    el('line', {x1: 40, x2: W, y1: y(p), y2: y(p), stroke: '#221d42'});
-    el('text', {x: 6, y: y(p) + 4, fill: '#6c64a0', 'font-size': 11}, p);
+    el('line', {x1: 40, x2: W, y1: y(p), y2: y(p), class: 'gl'});
+    el('text', {x: 6, y: y(p) + 4, 'font-size': 11, class: 'gt'}, p);
   }
 }
 
@@ -303,22 +324,57 @@ function loop(now) {
 }
 
 // ---------------- page ----------------
+// Strategies grouped by the market condition they are built for.
+const CATS = [
+  {id: 'trend', icon: '📈', short: 'Trend', n: ['ট্রেন্ড পুলব্যাক ও কন্টিনিউয়েশন', 'Trend Pullback & Continuation'],
+   d: ['শক্ত ট্রেন্ডে — বিরতির পরে ট্রেন্ডের দিকেই ঢোকা', 'Strong trends — join the trend after a pause'],
+   ids: ['mtf-pullback', 'bos-retest', 'smc-fvg', 'fib-golden', 'ema-cross', 'supertrend', 'ichimoku']},
+  {id: 'breakout', icon: '🚀', short: 'Breakout', n: ['ব্রেকআউট ও মোমেন্টাম', 'Breakout & Momentum'],
+   d: ['শান্ত বা রেঞ্জ বাজার থেকে নতুন মুভ শুরুর মুহূর্তে', 'When a quiet or ranging market starts a new move'],
+   ids: ['orb', 'donchian', 'squeeze', 'inside-bar', 'order-flow']},
+  {id: 'reversal', icon: '🔄', short: 'Reversal', n: ['রিভার্সাল ও লিকুইডিটি ট্র্যাপ', 'Reversal & Liquidity Traps'],
+   d: ['স্টপ হান্ট, ফাঁদ আর ট্রেন্ড ক্লান্তি থেকে উল্টো দিকে', 'Fade stop hunts, traps and exhausted trends'],
+   ids: ['smc-choch', 'liquidity-sweep', 'failed-breakout', 'funding-squeeze', 'rsi-divergence']},
+  {id: 'range', icon: '↔️', short: 'Range', n: ['মিন রিভার্সন ও রেঞ্জ', 'Mean Reversion & Range'],
+   d: ['ট্রেন্ডহীন বাজারে — অতিরিক্ত দূরে গেলে গড়ে ফেরা', 'Trendless markets — snap back to the average'],
+   ids: ['vwap-reversion', 'rsi2', 'range-sr']},
+];
+const catOf = id => CATS.find(c => c.ids.includes(id)) || CATS[0];
+let filter = localStorage.cc_filter || 'all';
+function setFilter(f) { filter = f; localStorage.cc_filter = f; renderNav(); }
 function renderNav() {
-  let grp = null;
-  $('nav').innerHTML = STRATEGIES.map((s, k) =>
-    (s.group !== grp ? (grp = s.group, `<div class="grp">${(GROUPS[grp] || GROUPS.core)[lang === 'bn' ? 0 : 1]}</div>`) : '') +
-    `<a href="#${s.id}" class="${cur && cur.id === s.id ? 'on' : ''}"><span class="num">${String(k + 1).padStart(2, '0')}</span><span>${s.name}<br><span class="badge${s.type === 'trend' ? '' : ' rev'}">${s.type === 'trend' ? UI[lang].trend : UI[lang].rev}</span></span></a>`).join('');
-  $('navTitle').textContent = (lang === 'bn' ? 'স্ট্র্যাটেজি' : 'Strategies') + ' · ' + STRATEGIES.length;
+  const k = lang === 'bn' ? 0 : 1, byId = Object.fromEntries(STRATEGIES.map(s => [s.id, s]));
+  const listed = new Set(CATS.flatMap(c => c.ids));
+  const cats = CATS.map(c => ({...c, ids: c.ids.filter(id => byId[id])}));
+  const rest = STRATEGIES.filter(s => !listed.has(s.id)).map(s => s.id);   // new strategies without a category yet
+  if (rest.length) cats.push({id: 'other', icon: '✨', short: 'New', n: ['নতুন', 'New'], d: ['', ''], ids: rest});
+  $('filters').innerHTML = [{id: 'all', short: UI[lang].all}].concat(cats).map(c =>
+    `<button class="${filter === c.id ? 'on' : ''}" onclick="setFilter('${c.id}')">${c.icon ? c.icon + ' ' : ''}${c.short}</button>`).join('');
+  let num = 0;
+  $('nav').innerHTML = cats.map(c => {
+    const items = c.ids.map(id => { const s = byId[id]; num++;
+      return `<a href="#${id}" class="${cur && cur.id === id ? 'on' : ''}"><span class="num">${String(num).padStart(2, '0')}</span><span>${s.name}<br><span class="src${s.group === 'classic' ? '' : ' bot'}">${s.group === 'classic' ? 'CLASSIC' : 'BOT'}</span></span></a>`; }).join('');
+    if (filter !== 'all' && filter !== c.id) return '';
+    return `<div class="grp"><b>${c.icon} ${c.n[k]}<i>${c.ids.length}</i></b><small>${c.d[k]}</small></div>` + items;
+  }).join('');
+  $('navTitle').textContent = UI[lang].strat + ' · ' + STRATEGIES.length;
+}
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'gold' ? 'violet' : 'gold';
+  document.documentElement.dataset.theme = t; localStorage.cc_theme = t; renderText();
 }
 function renderText() {
   const u = UI[lang];
   document.documentElement.lang = lang;
-  $('tagline').textContent = u.tag; $('langBtn').textContent = u.lang; $('muteBtn').textContent = muted ? u.off : u.on;
+  $('tagline').textContent = u.tag; $('langBtn').textContent = u.lang;
+  const narrow = matchMedia('(max-width:600px)').matches;
+  $('themeBtn').textContent = narrow ? '🎨' : document.documentElement.dataset.theme === 'gold' ? '🎨 Violet' : '🎨 Gold';
+  $('muteBtn').textContent = narrow ? (muted ? '🔇' : '🔊') : (muted ? u.off : u.on);
   $('bPrev').textContent = u.prev; $('bNext').textContent = u.next; $('bRe').textContent = u.re;
   $('sp').textContent = u.speed + ' ' + speed + 'x'; $('keys').textContent = u.keys; $('foot').textContent = u.foot;
   setPlaying(playing);
   if (cur) { $('title').textContent = cur.name; $('sub').textContent = u.sub;
-    $('typeBadge').textContent = cur.type === 'trend' ? u.trend : u.rev; $('typeBadge').className = 'badge' + (cur.type === 'trend' ? '' : ' rev');
+    const c = catOf(cur.id); $('typeBadge').textContent = c.icon + ' ' + c.n[lang === 'bn' ? 0 : 1];
     $('desc').innerHTML = cur.text[lang] + `<div class="box">${(cur.group === 'classic' ? COMMON_CLASSIC : COMMON)[lang]}</div>`; }
   renderNav();
 }
